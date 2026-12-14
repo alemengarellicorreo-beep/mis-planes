@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mi plan</title>
+<meta name="claude:search" content="Página personal de un corredor para ver su plan de entrenamiento semana a semana desde el celular. Se tilda cada entreno hecho, se cargan km, tiempo, sensación, un comentario y una foto, y se ven estadísticas simples y el historial de planes anteriores. Estilo minimalista blanco, negro y amarillo.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#FFFFFF,#111111);--ink:light-dark(#141414,#F2F2F0);--mut:light-dark(#4A4A4A,#B9B9B6);--soft:light-dark(#8C8C8A,#7E7E7B);--card:light-dark(#F4F4F2,#1D1D1C);--line:light-dark(#E2E2DE,#2C2C2A);--acc:#F2C230;--ok:light-dark(#2EA05A,#3DBE6E);--veil:light-dark(rgba(0,0,0,.35),rgba(0,0,0,.65))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Poppins,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+button,input,textarea{font:inherit;color:inherit}
+button{background:none;border:0;cursor:pointer}
+:focus-visible{outline:2.5px solid var(--acc);outline-offset:2px}
+.wrap{max-width:620px;margin:0 auto;padding:22px 18px 60px}
+.hl{background:linear-gradient(transparent 52%,var(--acc) 52%,var(--acc) 92%,transparent 92%);padding:0 3px}
+.hidden{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<style>
+.brand{display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:700;letter-spacing:.08em;padding-bottom:10px;border-bottom:3px solid var(--ink)}
+.brand span:last-child{color:var(--soft)}
+.hello{margin-top:20px;font-size:15px;color:var(--mut)}
+h1{font-size:34px;line-height:1.05;font-weight:800;margin-top:2px}
+.hero{margin-top:16px;background:var(--card);border-radius:24px;padding:18px}
+.hero .pn{font-size:13px;font-weight:700;color:var(--mut)}
+.hero .row{display:flex;align-items:center;gap:16px;margin-top:8px}
+.ring{width:88px;height:88px;flex:none;position:relative}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:22px;font-weight:800}
+.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;flex:1}
+.fig b{display:block;font-size:22px;font-weight:800;line-height:1.1}
+.fig span{font-size:12px;color:var(--mut)}
+.demo{margin-top:10px;font-size:12.5px;color:var(--soft)}
+</style>
+<header class="brand"><span>ALEJANDRO MENGARELLI · RUNNING COACH</span><span>MI PLAN</span></header>
+<p class="hello" id="hello">Hola, Ale</p>
+<h1 id="planName">Tu plan</h1>
+<section class="hero" aria-label="Resumen del plan">
+  <div class="pn" id="planRange"></div>
+  <div class="row">
+    <div class="ring"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.5" fill="none" stroke="var(--line)" stroke-width="4"/><circle id="arc" cx="18" cy="18" r="15.5" fill="none" stroke="var(--acc)" stroke-width="4" stroke-linecap="round" stroke-dasharray="97.4" stroke-dashoffset="97.4" style="transition:stroke-dashoffset .5s"/></svg><b id="planPct">0%</b></div>
+    <div class="figs">
+      <div class="fig"><b id="fDone">0</b><span>entrenos hechos</span></div>
+      <div class="fig"><b id="fKm">0</b><span>km cargados</span></div>
+      <div class="fig"><b id="fFeel">–</b><span>sensación media</span></div>
+    </div>
+  </div>
+</section>
+<p class="demo">Versión de prueba: lo que cargues queda guardado en este celular.</p>
+
+<style>
+.weeks{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding:18px 2px 6px;margin:0 -2px}
+.wk{flex:none;scroll-snap-align:start;min-width:74px;min-height:64px;border:2px solid var(--line);border-radius:18px;padding:8px 10px;text-align:left}
+.wk b{display:block;font-size:14px;font-weight:800}
+.wk span{display:block;font-size:12px;color:var(--mut)}
+.wk i{display:block;height:4px;border-radius:2px;background:var(--line);margin-top:6px;overflow:hidden}
+.wk i u{display:block;height:100%;background:var(--ok)}
+.wk.on{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.wk.on span{color:inherit;opacity:.75}
+.wk.now b::after{content:" · hoy";font-weight:600;font-size:11px}
+.whead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-top:14px}
+.whead h2{font-size:20px;font-weight:800;line-height:1.2}
+.whead span{font-size:14px;font-weight:700;color:var(--mut);white-space:nowrap}
+.short{font-size:13px;color:var(--mut);margin-top:2px}
+</style>
+<nav class="weeks" id="weeks" aria-label="Semanas del plan"></nav>
+<div class="whead"><h2 id="wTitle"></h2><span id="wPct"></span></div>
+<p class="short hidden" id="wShort"></p>
+
+<style>
+#list{margin-top:12px;display:grid;gap:10px}
+.ses{background:var(--card);border-radius:20px;overflow:hidden}
+.sh{display:flex;align-items:center;gap:12px;padding:14px 14px 14px 12px;width:100%;text-align:left}
+.chk{width:42px;height:42px;flex:none;border-radius:14px;border:2.5px solid var(--ink);display:grid;place-items:center}
+.chk svg{width:20px;height:20px;opacity:0}
+.ses.done .chk{background:var(--ok);border-color:var(--ok)}
+.ses.done .chk svg{opacity:1}
+.sm{flex:1}
+.tag{display:inline-block;font-size:11px;font-weight:700;border-radius:99px;padding:1px 9px;margin-bottom:3px}
+.t-run{background:var(--acc);color:#141414}.t-hyrox{background:var(--ink);color:var(--bg)}.t-cardio{background:var(--line)}.t-flex{border:1.5px solid var(--soft);padding:0 8px}
+.st{font-size:17px;font-weight:700;line-height:1.25}
+.ses.done .st{color:var(--mut)}
+.sum{font-size:13px;color:var(--mut);margin-top:2px}
+.sum b{color:var(--ok)}
+.ses:not(.done) .body{display:none}
+.chev{width:22px;flex:none;color:var(--soft);transition:transform .2s}
+.ses.open .chev{transform:rotate(180deg)}
+.body{display:none;padding:0 16px 16px}
+.ses.open .body{display:block}
+.body ul{list-style:none;border-top:1.5px solid var(--line);padding-top:10px}
+.body li{font-size:15px;padding:5px 0 5px 16px;position:relative;color:var(--mut)}
+.body li::before{content:"";position:absolute;left:0;top:14px;width:6px;height:6px;border-radius:50%;background:var(--soft)}
+.body li.b{color:var(--ink);font-weight:600}
+.body li.b::before{background:var(--acc)}
+.log{margin-top:12px;background:var(--bg);border-radius:16px;padding:12px;display:flex;gap:12px;align-items:flex-start}
+.log img{width:64px;height:64px;border-radius:12px;object-fit:cover;flex:none}
+.log p{font-size:14px}
+.log .lk{font-weight:700}
+.acts{display:flex;gap:8px;margin-top:12px}
+.btn{flex:1;min-height:48px;border-radius:14px;font-weight:700;font-size:15px}
+.btn.pri{background:var(--ink);color:var(--bg)}
+.btn.sec{border:2px solid var(--line)}
+</style>
+<section id="list" aria-label="Entrenamientos de la semana"></section>
+
+<style>
+.sec-h{font-size:22px;font-weight:800;margin-top:34px;line-height:1.2}
+.sec-s{font-size:14px;color:var(--mut)}
+.bars{margin-top:14px;display:grid;gap:10px}
+.bar{display:grid;grid-template-columns:62px minmax(0,1fr) 46px;align-items:center;gap:10px;font-size:13px}
+.bar span:first-child{font-weight:700}
+.bar .tr{height:14px;border-radius:7px;background:var(--card);overflow:hidden}
+.bar .tr i{display:block;height:100%;border-radius:7px;background:var(--ink)}
+.bar.now .tr i{background:var(--acc)}
+.bar.full .tr i{background:var(--ok)}
+.bar b{text-align:right}
+.types{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}
+.ty{background:var(--card);border-radius:16px;padding:12px}
+.ty b{display:block;font-size:20px;font-weight:800}
+.ty span{font-size:12.5px;color:var(--mut)}
+</style>
+<h2 class="sec-h">Tu progreso</h2>
+<p class="sec-s" id="progSub"></p>
+<div class="bars" id="bars"></div>
+<div class="types" id="types"></div>
+
+<style>
+.hist{margin-top:14px;display:grid;gap:10px}
+.hp{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:18px;padding:14px;text-align:left;width:100%;min-height:64px}
+.hp .hm{flex:1}
+.hp b{display:block;font-size:16px;font-weight:700}
+.hp span{font-size:13px;color:var(--mut)}
+.hp em{font-style:normal;font-size:20px;font-weight:800}
+.hp.on{outline:2.5px solid var(--ink)}
+.pill{font-size:11px;font-weight:700;background:var(--acc);color:#141414;border-radius:99px;padding:1px 8px;margin-left:6px;vertical-align:2px}
+.foot{margin-top:36px;padding-top:12px;border-top:3px solid var(--ink);font-size:13px;color:var(--mut);text-align:center}
+</style>
+<h2 class="sec-h" id="histH">Tus planes</h2>
+<p class="sec-s" id="histS">Cada plan nuevo se suma acá. Tocá uno para verlo.</p>
+<div class="hist" id="hist"></div>
+<p class="foot">Planes personalizados · 100% online</p>
+</div>
+
+<style>
+.veil{position:fixed;inset:0;background:var(--veil);opacity:0;pointer-events:none;transition:opacity .2s}
+.veil.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;max-height:92dvh;overflow-y:auto;background:var(--bg);border-radius:26px 26px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom,0));transform:translateY(105%);visibility:hidden;transition:transform .25s,visibility .25s;max-width:620px;margin:0 auto}
+.sheet.on{transform:none;visibility:visible}
+.sheet h3{font-size:20px;font-weight:800;line-height:1.2}
+.sheet .sub{font-size:13px;color:var(--mut)}
+.fl{display:block;font-size:13px;font-weight:700;margin:16px 0 6px}
+.feel{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.feel button{min-height:56px;border-radius:14px;border:2px solid var(--line);font-size:11px;font-weight:600;line-height:1.15;padding:4px 2px}
+.feel button b{display:block;font-size:18px;font-weight:800}
+.feel button.on{background:var(--acc);border-color:var(--acc);color:#141414}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.inp{width:100%;min-height:48px;border:2px solid var(--line);border-radius:14px;padding:10px 12px;font-size:16px;background:var(--bg)}
+.inp:focus{border-color:var(--ink);outline:none}
+textarea.inp{min-height:84px;resize:vertical}
+.pace{font-size:13px;color:var(--mut);margin-top:6px;min-height:20px}
+.photo{display:flex;align-items:center;gap:12px}
+.photo label{min-height:48px;display:inline-flex;align-items:center;padding:0 16px;border-radius:14px;border:2px dashed var(--soft);font-weight:700;font-size:14px;cursor:pointer}
+.photo img{width:64px;height:64px;object-fit:cover;border-radius:12px}
+.photo button{font-size:13px;color:var(--mut);text-decoration:underline}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0));transform:translate(-50%,16px);background:var(--ink);color:var(--bg);font-size:14px;font-weight:600;padding:12px 18px;border-radius:14px;opacity:0;pointer-events:none;transition:.2s;max-width:calc(100% - 32px)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+</style>
+<div class="veil" id="veil"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shT">
+  <h3 id="shT"></h3><p class="sub" id="shS"></p>
+  <span class="fl">¿Cómo te sentiste?</span>
+  <div class="feel" id="feel"></div>
+  <div class="two">
+    <div><label class="fl" for="iKm">Km</label><input class="inp" id="iKm" inputmode="decimal" placeholder="Ej: 8,5"></div>
+    <div><label class="fl" for="iTime">Tiempo</label><input class="inp" id="iTime" inputmode="numeric" placeholder="Ej: 45:30"></div>
+  </div>
+  <p class="pace" id="pace"></p>
+  <label class="fl" for="iNote">Comentario para tu coach</label>
+  <textarea class="inp" id="iNote" maxlength="400" placeholder="Cómo te fue, si algo molestó, qué hiciste distinto…"></textarea>
+  <span class="fl">Foto o captura (reloj, Strava…)</span>
+  <div class="photo"><label for="iPhoto">Elegir imagen</label><input type="file" id="iPhoto" accept="image/*" class="hidden"><img id="pv" class="hidden" alt="Vista previa de la foto"><button id="rmPhoto" class="hidden">Quitar</button></div>
+  <div class="acts"><button class="btn sec" id="cancel">Cancelar</button><button class="btn pri" id="save">Guardar entreno</button></div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+/* ---------- plan de Ale: Desafío 2 (igual que en la app de entreno, solo títulos) ---------- */
+const S=(id,type,title)=>({id,type,title,lines:[]});
+const PLANS=[
+ {id:'d2',name:'Desafío 2 · Cierre del año',weeks:['2026-12-07','2026-12-14','2026-12-21','2026-12-28'],end:'2026-12-31',
+  ses:[S('r1','run','Running 1/2'),S('r2','run','Running 2/2'),S('c1','cardio','Cardio 1/2'),S('c2','cardio','Cardio 2/2'),
+       S('h1','hyrox','Hyrox / Musculación 1/4'),S('h2','hyrox','Hyrox / Musculación 2/4'),S('h3','hyrox','Hyrox / Musculación 3/4'),S('h4','hyrox','Hyrox / Musculación 4/4'),
+       S('e1','flex','Estiramientos 1/2'),S('e2','flex','Estiramientos 2/2')],
+  only:{'2026-12-28':['r1','c1','h1','h2','e1']}}
+];
+
+/* ---------- utilidades ---------- */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const p2=n=>String(n).padStart(2,'0');
+const key=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());
+const pk=k=>{const a=k.split('-').map(Number);return new Date(a[0],a[1]-1,a[2],12)};
+const add=(k,n)=>{const d=pk(k);d.setDate(d.getDate()+n);return key(d)};
+const MES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const TAG={run:['Running','t-run'],hyrox:['Hyrox','t-hyrox'],cardio:['Cardio','t-cardio'],flex:['Estiramientos','t-flex']};
+const FEEL=[[1,'Muy duro'],[2,'Duro'],[3,'Normal'],[4,'Bien'],[5,'Excelente']];
+const today=key(new Date());
+const wEnd=(P,i)=>i<P.weeks.length-1?add(P.weeks[i+1],-1):P.end;
+const range=(a,b)=>{const x=pk(a),y=pk(b);return x.getMonth()===y.getMonth()?`${x.getDate()} al ${y.getDate()} de ${MES[y.getMonth()]}`:`${x.getDate()} de ${MES[x.getMonth()]} al ${y.getDate()} de ${MES[y.getMonth()]}`};
+const sesOf=(P,w)=>P.only&&P.only[w]?P.ses.filter(s=>P.only[w].includes(s.id)):P.ses;
+const linesOf=(s,w)=>{if(s.lines)return s.lines;const ks=Object.keys(s.byWeek).sort();let b=ks[0];for(const k of ks)if(k<=w)b=k;return s.byWeek[w]||s.byWeek[b]};
+const num=v=>{const x=parseFloat(String(v||'').replace(',','.'));return isFinite(x)&&x>0?x:null};
+const secs=v=>{const p=String(v||'').trim().split(/[:.']/).map(Number);if(!p.length||p.some(isNaN))return null;if(p.length===3)return p[0]*3600+p[1]*60+p[2];if(p.length===2)return p[0]*60+p[1];return p[0]*60};
+const paceTxt=(km,t)=>{const k=num(km),s=secs(t);if(!k||!s)return'';const ps=Math.round(s/k);return `${Math.floor(ps/60)}:${p2(ps%60)} min/km`};
+
+/* ---------- alumno: sale del link (carpeta o ?a=) ---------- */
+const segs=location.pathname.split('/').filter(x=>x&&!/\.html?$/i.test(x));
+const qa=new URLSearchParams(location.search).get('a');
+let SLUG=(qa||(segs.length>1?segs[segs.length-1]:'')||'').toLowerCase().replace(/[^a-z0-9-]/g,'');
+const nm=SLUG.split('-').filter(w=>w&&!/\d/.test(w));
+const FIRST=nm[0]?nm[0][0].toUpperCase()+nm[0].slice(1):'Ale';
+$('hello').textContent='Hola, '+FIRST;
+document.title='Mi plan · '+(nm.length?nm.map(w=>w[0].toUpperCase()+w.slice(1)).join(' '):'Ale');
+
+/* ---------- registros (demo: en este celular) ---------- */
+const STORE='miplan-'+(SLUG||'ale')+'-v2';
+let LOG={};try{LOG=JSON.parse(localStorage.getItem(STORE)||'{}')}catch(e){}
+const persist=()=>{try{localStorage.setItem(STORE,JSON.stringify(LOG));return true}catch(e){toast('No hay más espacio: probá con una foto más chica.');return false}};
+const lk=(P,w,s)=>P.id+'|'+w+'|'+s.id;
+
+/* ---------- estado ---------- */
+const curPlan=PLANS.find(P=>today>=P.weeks[0]&&today<=P.end)||(today>PLANS[PLANS.length-1].end?PLANS[PLANS.length-1]:PLANS[0]);
+let P=curPlan, W=null, open={};
+const curWeekIdx=P=>{let i=0;P.weeks.forEach((w,j)=>{if(today>=w)i=j});return i};
+W=P.weeks[curWeekIdx(P)];
+
+function wStats(P,w){const S=sesOf(P,w),d=S.filter(s=>LOG[lk(P,w,s)]).length;return{n:S.length,d,p:S.length?d/S.length:0}}
+function pStats(P){let n=0,d=0,km=0,f=[];P.weeks.forEach(w=>{const st=wStats(P,w);n+=st.n;d+=st.d;sesOf(P,w).forEach(s=>{const g=LOG[lk(P,w,s)];if(g){km+=num(g.km)||0;if(g.feel)f.push(g.feel)}})});return{n,d,p:n?d/n:0,km,f}}
+
+/* ---------- dibujo ---------- */
+function render(){
+  const st=pStats(P);
+  $('planName').innerHTML=esc(P.name);
+  $('planRange').textContent=range(P.weeks[0],P.end)+(P===curPlan?' · plan actual':' · plan anterior');
+  $('planPct').textContent=Math.round(st.p*100)+'%';
+  $('arc').setAttribute('stroke-dashoffset',97.4*(1-st.p));
+  $('fDone').textContent=`${st.d}/${st.n}`;
+  $('fKm').textContent=Math.round(st.km*10)/10;
+  $('fFeel').textContent=st.f.length?(st.f.reduce((a,b)=>a+b,0)/st.f.length).toFixed(1).replace('.',','):'–';
+  $('weeks').innerHTML=P.weeks.map((w,i)=>{const s=wStats(P,w);const now=today>=w&&today<=wEnd(P,i);return `<button class="wk${w===W?' on':''}${now?' now':''}" data-w="${w}"><b>Semana ${i+1}</b><span>${pk(w).getDate()}/${pk(w).getMonth()+1}</span><i><u style="width:${s.p*100}%"></u></i></button>`}).join('');
+  const i=P.weeks.indexOf(W), ws=wStats(P,W), len=Math.round((pk(wEnd(P,i))-pk(W))/864e5)+1;
+  $('wTitle').textContent=`Semana ${i+1} · ${range(W,wEnd(P,i))}`;
+  $('wPct').textContent=`${ws.d} de ${ws.n}`;
+  $('wShort').textContent=`Semana corta de ${len} días: el objetivo se ajusta a esos días.`;
+  $('wShort').classList.toggle('hidden',len>=7);
+  $('list').innerHTML=sesOf(P,W).map(s=>{
+    const g=LOG[lk(P,W,s)], t=TAG[s.type], id=s.id, isOpen=open[id];
+    const sum=g?`<b>Hecho</b>${g.km?` · ${esc(g.km)} km`:''}${g.time?` · ${esc(g.time)}`:''}${g.feel?` · ${FEEL[g.feel-1][1]}`:''}`:'Tocá para registrarlo';
+    const logH=g?`<div class="log">${g.photo?`<img src="${g.photo}" alt="Foto del entreno">`:''}<div><p class="lk">${paceTxt(g.km,g.time)||'Registro'}</p><p>${g.note?esc(g.note):'Sin comentario'}</p></div></div>`:'';
+    return `<article class="ses${g?' done':''}${isOpen?' open':''}" data-id="${id}">
+      <div class="sh"><button class="chk" data-act="log" aria-label="${g?'Ver o editar':'Registrar'} ${esc(s.title)}"><svg viewBox="0 0 20 20"><path d="M4.5 10.5l3.5 3.5 7.5-8" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button class="sm" data-act="fold" style="text-align:left"><span class="tag ${t[1]}">${t[0]}</span><div class="st">${esc(s.title)}</div><div class="sum">${sum}</div></button>
+      ${g?'':'<!--'}<svg class="chev" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 8l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>${g?'':'-->'}</div>
+      <div class="body">${logH}
+      <div class="acts">${g?`<button class="btn sec" data-act="undo">Desmarcar</button><button class="btn pri" data-act="log">Editar registro</button>`:`<button class="btn pri" data-act="log">Marcar como hecho</button>`}</div></div>
+    </article>`}).join('');
+  // progreso
+  $('progSub').textContent=`${P.name}: cumplimiento semana por semana.`;
+  $('bars').innerHTML=P.weeks.map((w,j)=>{const s=wStats(P,w),fut=w>today;return `<div class="bar${w===P.weeks[curWeekIdx(P)]&&P===curPlan?' now':''}${s.p>=1?' full':''}"><span>Sem ${j+1}</span><div class="tr"><i style="width:${s.p*100}%"></i></div><b>${fut&&!s.d?'–':Math.round(s.p*100)+'%'}</b></div>`}).join('');
+  const by={};P.weeks.forEach(w=>sesOf(P,w).forEach(s=>{const t=s.type;by[t]=by[t]||{n:0,d:0};by[t].n++;if(LOG[lk(P,w,s)])by[t].d++}));
+  $('types').innerHTML=Object.entries(by).map(([t,v])=>`<div class="ty"><b>${v.d}/${v.n}</b><span>${TAG[t][0]}</span></div>`).join('');
+  // historial
+  ['histH','histS','hist'].forEach(i=>$(i).classList.toggle('hidden',PLANS.length<2));
+  $('hist').innerHTML=[...PLANS].reverse().map(Q=>{const s=pStats(Q);return `<button class="hp${Q===P?' on':''}" data-p="${Q.id}"><div class="hm"><b>${esc(Q.name)}${Q===curPlan?'<span class="pill">Actual</span>':''}</b><span>${range(Q.weeks[0],Q.end)} · ${Q.weeks.length} semanas · ${s.d}/${s.n} entrenos</span></div><em>${Math.round(s.p*100)}%</em></button>`}).join('');
+}
+
+/* ---------- hoja de registro ---------- */
+let cur=null, draft={};
+function openSheet(s){
+  cur=s; const g=LOG[lk(P,W,s)]||{}; draft={feel:g.feel||0,photo:g.photo||''};
+  $('shT').textContent=s.title; $('shS').textContent=`Semana ${P.weeks.indexOf(W)+1} · ${P.name}`;
+  $('iKm').value=g.km||''; $('iTime').value=g.time||''; $('iNote').value=g.note||'';
+  drawFeel(); drawPhoto(); drawPace();
+  $('veil').classList.add('on'); $('sheet').classList.add('on'); $('sheet').scrollTop=0;
+}
+function closeSheet(){ $('veil').classList.remove('on'); $('sheet').classList.remove('on'); cur=null; }
+function drawFeel(){ $('feel').innerHTML=FEEL.map(([v,l])=>`<button class="${draft.feel===v?'on':''}" data-feel="${v}" aria-pressed="${draft.feel===v}"><b>${v}</b>${l}</button>`).join(''); }
+function drawPhoto(){ const has=!!draft.photo; $('pv').classList.toggle('hidden',!has); $('rmPhoto').classList.toggle('hidden',!has); if(has) $('pv').src=draft.photo; }
+function drawPace(){ const p=paceTxt($('iKm').value,$('iTime').value); $('pace').textContent=p?`Ritmo promedio: ${p}`:''; }
+$('feel').onclick=e=>{const b=e.target.closest('[data-feel]');if(!b)return;const v=+b.dataset.feel;draft.feel=draft.feel===v?0:v;drawFeel()};
+$('iKm').oninput=drawPace; $('iTime').oninput=drawPace;
+$('iPhoto').onchange=e=>{const f=e.target.files&&e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const img=new Image();img.onload=()=>{const m=640,sc=Math.min(1,m/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);c.getContext('2d').drawImage(img,0,0,c.width,c.height);draft.photo=c.toDataURL('image/jpeg',.72);drawPhoto()};img.onerror=()=>toast('No se pudo abrir esa imagen.');img.src=r.result};r.readAsDataURL(f);e.target.value=''};
+$('rmPhoto').onclick=()=>{draft.photo='';drawPhoto()};
+$('cancel').onclick=closeSheet; $('veil').onclick=closeSheet;
+$('save').onclick=()=>{ if(!cur) return; const k=lk(P,W,cur), prev=LOG[k];
+  LOG[k]={feel:draft.feel||0,km:$('iKm').value.trim(),time:$('iTime').value.trim(),note:$('iNote').value.trim(),photo:draft.photo||'',at:prev&&prev.at||Date.now()};
+  if(!persist()){ if(prev) LOG[k]=prev; else delete LOG[k]; return; }
+  open[cur.id]=true; closeSheet(); render(); toast('¡Entreno guardado!'); try{navigator.vibrate&&navigator.vibrate(12)}catch(e){} };
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&cur)closeSheet()});
+
+/* ---------- eventos ---------- */
+$('list').onclick=e=>{const b=e.target.closest('[data-act]');if(!b)return;const id=b.closest('.ses').dataset.id, s=P.ses.find(x=>x.id===id);
+  if(b.dataset.act==='fold'){if(LOG[lk(P,W,s)]){open[id]=!open[id];render()}else openSheet(s)}
+  else if(b.dataset.act==='log') openSheet(s);
+  else if(b.dataset.act==='undo'){const k=lk(P,W,s),prev=LOG[k];delete LOG[k];if(!persist())LOG[k]=prev;render();toast('Entreno desmarcado')}};
+$('weeks').onclick=e=>{const b=e.target.closest('[data-w]');if(!b)return;W=b.dataset.w;open={};render()};
+$('hist').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;P=PLANS.find(x=>x.id===b.dataset.p);W=P===curPlan?P.weeks[curWeekIdx(P)]:P.weeks[0];open={};render();window.scrollTo({top:0,behavior:'smooth'})};
+let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2400)}
+
+render();
+requestAnimationFrame(()=>{const on=document.querySelector('.wk.on');on&&on.scrollIntoView({inline:'center',block:'nearest'})});
+}
+</script>
+</body>
+</html>
