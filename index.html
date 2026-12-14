@@ -176,19 +176,19 @@ textarea.inp{min-height:84px;resize:vertical}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 .cg{position:fixed;inset:0;display:grid;place-items:center;padding:24px;background:var(--veil);opacity:0;visibility:hidden;transition:.2s;z-index:9}
 .cg.on{opacity:1;visibility:visible}
-.cgb{width:100%;max-width:360px;background:var(--bg);border-radius:28px;padding:28px 22px 22px;text-align:center;transform:scale(.85);transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
+.cgb{width:100%;max-width:560px;min-height:62dvh;display:flex;flex-direction:column;justify-content:center;background:var(--bg);border-radius:36px;padding:40px 26px 28px;text-align:center;transform:scale(.85);transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
 .cg.on .cgb{transform:none}
-.cgi{width:84px;height:84px;margin:0 auto 14px;border-radius:50%;background:var(--ok);display:grid;place-items:center;box-shadow:0 0 0 10px color-mix(in srgb,var(--acc) 45%,transparent)}
-.cgi svg{width:44px;height:44px}
+.cgi{width:168px;height:168px;margin:0 auto 22px;border-radius:50%;background:var(--acc);display:grid;place-items:center;font-size:96px;line-height:1;box-shadow:0 0 0 16px color-mix(in srgb,var(--acc) 30%,transparent);font-family:'Noto Color Emoji','Apple Color Emoji','Segoe UI Emoji',sans-serif}
 .cg.on .cgi{animation:pop .5s cubic-bezier(.3,1.6,.5,1)}
 @keyframes pop{from{transform:scale(.3)}}
-.cgb h3{font-size:26px;font-weight:800;line-height:1.1}
-.cgb p{font-size:15px;color:var(--mut);margin-top:6px}
-.cgw{margin:16px 0 18px;text-align:left}
-.cgbar{height:12px;border-radius:6px;background:var(--card);overflow:hidden}
-.cgbar i{display:block;height:100%;width:0;border-radius:6px;background:var(--acc);transition:width .7s .15s}
-.cgw span{display:block;font-size:13px;font-weight:700;margin-top:6px}
-.cgb .btn{width:100%}
+.cgb h3{font-size:clamp(34px,10vw,48px);font-weight:800;line-height:1.08}
+.cgb h3 .hl{white-space:nowrap}
+.cgb p{font-size:19px;color:var(--mut);margin-top:10px}
+.cgw{margin:26px 0 26px;text-align:left}
+.cgbar{height:22px;border-radius:11px;background:var(--card);overflow:hidden}
+.cgbar i{display:block;height:100%;width:0;border-radius:11px;background:var(--ok);transition:width .7s .15s}
+.cgw span{display:block;font-size:17px;font-weight:700;margin-top:8px}
+.cgb .btn{width:100%;min-height:64px;font-size:20px;border-radius:18px}
 .conf{position:fixed;top:-12px;width:9px;height:14px;border-radius:2px;z-index:10;pointer-events:none;animation:fall linear forwards}
 @keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}
 </style>
@@ -210,7 +210,7 @@ textarea.inp{min-height:84px;resize:vertical}
 </div>
 <div class="toast" id="toast" role="status"></div>
 <div class="cg" id="cg" role="dialog" aria-modal="true" aria-labelledby="cgT"><div class="cgb">
-  <div class="cgi"><svg viewBox="0 0 40 40"><path d="M10 21l7 7 14-16" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  <div class="cgi" aria-hidden="true">👏</div>
   <h3 id="cgT"></h3><p id="cgM"></p>
   <div class="cgw"><div class="cgbar"><i id="cgBar"></i></div><span id="cgN"></span></div>
   <button class="btn pri" id="cgOk">¡Vamos!</button>
@@ -332,12 +332,12 @@ $('save').onclick=()=>{ if(!cur) return; const k=lk(P,W,cur), prev=LOG[k];
   const s=cur; open[s.id]=false; closeSheet(); render();
   if(prev) toast('Registro actualizado'); else congrats(s);
   try{navigator.vibrate&&navigator.vibrate(prev?12:[20,60,20])}catch(e){} };
-const CG_T=['¡Bien ahí, '+FIRST+'!','¡Uno más, '+FIRST+'!','¡Eso es constancia!','¡Hecho y tildado!','¡Sumaste otro!'];
 const CG_M=['Cada entreno cuenta. Seguí así.','La constancia le gana al talento.','Tu yo de fin de año te lo agradece.','Así se construye la base.','Paso a paso se llega lejos.'];
 function congrats(s){
   const ws=wStats(P,W), full=ws.d===ws.n, r=a=>a[Math.floor(Math.random()*a.length)];
-  $('cgT').textContent=full?'¡Semana completa!':r(CG_T);
-  $('cgM').textContent=full?`Hiciste los ${ws.n} entrenos de la semana. Enorme, ${FIRST}.`:`${s.title} listo. ${r(CG_M)}`;
+  const g=LOG[lk(P,W,s)]||{}, q=g.feel?FEEL[g.feel-1][1].toLowerCase():'';
+  $('cgT').innerHTML=q?`Entreno <span class="hl">${esc(q)}</span> realizado`:'Entreno realizado';
+  $('cgM').textContent=full?`¡Semana completa! Hiciste los ${ws.n} entrenos. Enorme, ${FIRST}.`:`${s.title} · ${r(CG_M)}`;
   $('cgN').textContent=`${ws.d} de ${ws.n} esta semana`;
   $('cgBar').style.width='0';
   $('cg').classList.add('on');
