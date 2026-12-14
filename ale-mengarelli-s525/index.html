@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Mi plan</title>
-<meta name="claude:search" content="Página personal de un corredor para ver su plan de entrenamiento semana a semana desde el celular. Se tilda cada entreno hecho, se cargan km, tiempo, sensación, un comentario y una foto, y se ven estadísticas simples y el historial de planes anteriores. Estilo minimalista blanco, negro y amarillo.">
+<meta name="claude:search" content="Página personal de un corredor para ver su plan de entrenamiento semana a semana desde el celular. Se tilda cada entreno hecho, se cargan km, tiempo, dureza del 1 al 5, un comentario y una foto, y se ven estadísticas simples y el historial de planes anteriores. Estilo minimalista blanco, negro y amarillo.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -50,7 +50,7 @@ h1{font-size:34px;line-height:1.05;font-weight:800;margin-top:2px}
     <div class="figs">
       <div class="fig"><b id="fDone">0</b><span>entrenos hechos</span></div>
       <div class="fig"><b id="fKm">0</b><span>km cargados</span></div>
-      <div class="fig"><b id="fFeel">–</b><span>sensación media</span></div>
+      <div class="fig"><b id="fFeel">–</b><span>dureza media</span></div>
     </div>
   </div>
 </section>
@@ -91,7 +91,8 @@ h1{font-size:34px;line-height:1.05;font-weight:800;margin-top:2px}
 .sum{font-size:13px;color:var(--mut);margin-top:2px}
 .sum b{color:var(--ok)}
 .ses:not(.done) .body{display:none}
-.chev{width:22px;flex:none;color:var(--soft);transition:transform .2s}
+.chev{width:44px;height:44px;flex:none;display:grid;place-items:center;border-radius:12px;color:var(--ink);transition:transform .2s}
+.chev svg{width:24px;height:24px}
 .ses.open .chev{transform:rotate(180deg)}
 .body{display:none;padding:0 16px 16px}
 .ses.open .body{display:block}
@@ -161,6 +162,7 @@ h1{font-size:34px;line-height:1.05;font-weight:800;margin-top:2px}
 .feel button{min-height:56px;border-radius:14px;border:2px solid var(--line);font-size:11px;font-weight:600;line-height:1.15;padding:4px 2px}
 .feel button b{display:block;font-size:18px;font-weight:800}
 .feel button.on{background:var(--acc);border-color:var(--acc);color:#141414}
+.feel button[data-feel="5"].on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .inp{width:100%;min-height:48px;border:2px solid var(--line);border-radius:14px;padding:10px 12px;font-size:16px;background:var(--bg)}
 .inp:focus{border-color:var(--ink);outline:none}
@@ -172,11 +174,28 @@ textarea.inp{min-height:84px;resize:vertical}
 .photo button{font-size:13px;color:var(--mut);text-decoration:underline}
 .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0));transform:translate(-50%,16px);background:var(--ink);color:var(--bg);font-size:14px;font-weight:600;padding:12px 18px;border-radius:14px;opacity:0;pointer-events:none;transition:.2s;max-width:calc(100% - 32px)}
 .toast.on{opacity:1;transform:translate(-50%,0)}
+.cg{position:fixed;inset:0;display:grid;place-items:center;padding:24px;background:var(--veil);opacity:0;visibility:hidden;transition:.2s;z-index:9}
+.cg.on{opacity:1;visibility:visible}
+.cgb{width:100%;max-width:560px;min-height:62dvh;display:flex;flex-direction:column;justify-content:center;background:var(--bg);border-radius:36px;padding:40px 26px 28px;text-align:center;transform:scale(.85);transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
+.cg.on .cgb{transform:none}
+.cgi{width:168px;height:168px;margin:0 auto 22px;border-radius:50%;background:var(--acc);display:grid;place-items:center;font-size:96px;line-height:1;box-shadow:0 0 0 16px color-mix(in srgb,var(--acc) 30%,transparent);font-family:'Noto Color Emoji','Apple Color Emoji','Segoe UI Emoji',sans-serif}
+.cg.on .cgi{animation:pop .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{from{transform:scale(.3)}}
+.cgb h3{font-size:clamp(34px,10vw,48px);font-weight:800;line-height:1.08}
+.cgb h3 .hl{white-space:nowrap}
+.cgb p{font-size:19px;color:var(--mut);margin-top:10px}
+.cgw{margin:26px 0 26px;text-align:left}
+.cgbar{height:22px;border-radius:11px;background:var(--card);overflow:hidden}
+.cgbar i{display:block;height:100%;width:0;border-radius:11px;background:var(--ok);transition:width .7s .15s}
+.cgw span{display:block;font-size:17px;font-weight:700;margin-top:8px}
+.cgb .btn{width:100%;min-height:64px;font-size:20px;border-radius:18px}
+.conf{position:fixed;top:-12px;width:9px;height:14px;border-radius:2px;z-index:10;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}
 </style>
 <div class="veil" id="veil"></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shT">
   <h3 id="shT"></h3><p class="sub" id="shS"></p>
-  <span class="fl">¿Cómo te sentiste?</span>
+  <span class="fl">¿Qué tan duro fue? (1 muy suave · 5 muy duro)</span>
   <div class="feel" id="feel"></div>
   <div class="two">
     <div><label class="fl" for="iKm">Km</label><input class="inp" id="iKm" inputmode="decimal" placeholder="Ej: 8,5"></div>
@@ -190,6 +209,12 @@ textarea.inp{min-height:84px;resize:vertical}
   <div class="acts"><button class="btn sec" id="cancel">Cancelar</button><button class="btn pri" id="save">Guardar entreno</button></div>
 </div>
 <div class="toast" id="toast" role="status"></div>
+<div class="cg" id="cg" role="dialog" aria-modal="true" aria-labelledby="cgT"><div class="cgb">
+  <div class="cgi" aria-hidden="true">👏</div>
+  <h3 id="cgT"></h3><p id="cgM"></p>
+  <div class="cgw"><div class="cgbar"><i id="cgBar"></i></div><span id="cgN"></span></div>
+  <button class="btn pri" id="cgOk">¡Vamos!</button>
+</div></div>
 
 <script>
 {
@@ -212,7 +237,7 @@ const pk=k=>{const a=k.split('-').map(Number);return new Date(a[0],a[1]-1,a[2],1
 const add=(k,n)=>{const d=pk(k);d.setDate(d.getDate()+n);return key(d)};
 const MES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
 const TAG={run:['Running','t-run'],hyrox:['Hyrox','t-hyrox'],cardio:['Cardio','t-cardio'],flex:['Estiramientos','t-flex']};
-const FEEL=[[1,'Muy duro'],[2,'Duro'],[3,'Normal'],[4,'Bien'],[5,'Excelente']];
+const FEEL=[[1,'Muy suave'],[2,'Suave'],[3,'Moderado'],[4,'Duro'],[5,'Muy duro']];
 const today=key(new Date());
 const wEnd=(P,i)=>i<P.weeks.length-1?add(P.weeks[i+1],-1):P.end;
 const range=(a,b)=>{const x=pk(a),y=pk(b);return x.getMonth()===y.getMonth()?`${x.getDate()} al ${y.getDate()} de ${MES[y.getMonth()]}`:`${x.getDate()} de ${MES[x.getMonth()]} al ${y.getDate()} de ${MES[y.getMonth()]}`};
@@ -232,8 +257,8 @@ $('hello').textContent='Hola, '+FIRST;
 document.title='Mi plan · '+(nm.length?nm.map(w=>w[0].toUpperCase()+w.slice(1)).join(' '):'Ale');
 
 /* ---------- registros (demo: en este celular) ---------- */
-const STORE='miplan-'+(SLUG||'ale')+'-v2';
-let LOG={};try{LOG=JSON.parse(localStorage.getItem(STORE)||'{}')}catch(e){}
+const STORE='miplan-'+(SLUG||'ale')+'-v3';
+let LOG={};try{LOG=JSON.parse(localStorage.getItem(STORE)||'null');if(!LOG){const old=JSON.parse(localStorage.getItem(STORE.replace('-v3','-v2'))||'{}');for(const k in old)if(old[k].feel)old[k].feel=6-old[k].feel;LOG=old;localStorage.setItem(STORE,JSON.stringify(LOG))}}catch(e){LOG=LOG||{}}
 const persist=()=>{try{localStorage.setItem(STORE,JSON.stringify(LOG));return true}catch(e){toast('No hay más espacio: probá con una foto más chica.');return false}};
 const lk=(P,w,s)=>P.id+'|'+w+'|'+s.id;
 
@@ -269,7 +294,7 @@ function render(){
     return `<article class="ses${g?' done':''}${isOpen?' open':''}" data-id="${id}">
       <div class="sh"><button class="chk" data-act="log" aria-label="${g?'Ver o editar':'Registrar'} ${esc(s.title)}"><svg viewBox="0 0 20 20"><path d="M4.5 10.5l3.5 3.5 7.5-8" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       <button class="sm" data-act="fold" style="text-align:left"><span class="tag ${t[1]}">${t[0]}</span><div class="st">${esc(s.title)}</div><div class="sum">${sum}</div></button>
-      ${g?'':'<!--'}<svg class="chev" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 8l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>${g?'':'-->'}</div>
+      ${g?`<button class="chev" data-act="fold" aria-label="${isOpen?'Minimizar':'Ver detalle'}"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 8l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`:''}</div>
       <div class="body">${logH}
       <div class="acts">${g?`<button class="btn sec" data-act="undo">Desmarcar</button><button class="btn pri" data-act="log">Editar registro</button>`:`<button class="btn pri" data-act="log">Marcar como hecho</button>`}</div></div>
     </article>`}).join('');
@@ -304,8 +329,28 @@ $('cancel').onclick=closeSheet; $('veil').onclick=closeSheet;
 $('save').onclick=()=>{ if(!cur) return; const k=lk(P,W,cur), prev=LOG[k];
   LOG[k]={feel:draft.feel||0,km:$('iKm').value.trim(),time:$('iTime').value.trim(),note:$('iNote').value.trim(),photo:draft.photo||'',at:prev&&prev.at||Date.now()};
   if(!persist()){ if(prev) LOG[k]=prev; else delete LOG[k]; return; }
-  open[cur.id]=true; closeSheet(); render(); toast('¡Entreno guardado!'); try{navigator.vibrate&&navigator.vibrate(12)}catch(e){} };
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&cur)closeSheet()});
+  const s=cur; open[s.id]=false; closeSheet(); render();
+  if(prev) toast('Registro actualizado'); else congrats(s);
+  try{navigator.vibrate&&navigator.vibrate(prev?12:[20,60,20])}catch(e){} };
+const CG_M=['Cada entreno cuenta. Seguí así.','La constancia le gana al talento.','Tu yo de fin de año te lo agradece.','Así se construye la base.','Paso a paso se llega lejos.'];
+function congrats(s){
+  const ws=wStats(P,W), full=ws.d===ws.n, r=a=>a[Math.floor(Math.random()*a.length)];
+  const g=LOG[lk(P,W,s)]||{}, q=g.feel?FEEL[g.feel-1][1].toLowerCase():'';
+  $('cgT').innerHTML=q?`Entreno <span class="hl">${esc(q)}</span> realizado`:'Entreno realizado';
+  $('cgM').textContent=full?`¡Semana completa! Hiciste los ${ws.n} entrenos. Enorme, ${FIRST}.`:`${s.title} · ${r(CG_M)}`;
+  $('cgN').textContent=`${ws.d} de ${ws.n} esta semana`;
+  $('cgBar').style.width='0';
+  $('cg').classList.add('on');
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{$('cgBar').style.width=ws.p*100+'%'}));
+  if(!matchMedia('(prefers-reduced-motion:reduce)').matches){
+    const C=['#F2C230','#141414','#2EA05A','#F2C230'];
+    for(let i=0;i<(full?70:36);i++){const d=document.createElement('i');d.className='conf';d.style.left=Math.random()*100+'vw';d.style.background=C[i%4];d.style.animationDuration=(1.4+Math.random()*1.4)+'s';d.style.animationDelay=Math.random()*.4+'s';document.body.appendChild(d);setTimeout(()=>d.remove(),3400)}
+  }
+  setTimeout(()=>$('cgOk').focus(),50);
+}
+const closeCg=()=>$('cg').classList.remove('on');
+$('cgOk').onclick=closeCg; $('cg').onclick=e=>{if(e.target.id==='cg')closeCg()};
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(cur)closeSheet();else closeCg()});
 
 /* ---------- eventos ---------- */
 $('list').onclick=e=>{const b=e.target.closest('[data-act]');if(!b)return;const id=b.closest('.ses').dataset.id, s=P.ses.find(x=>x.id===id);
