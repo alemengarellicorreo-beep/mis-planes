@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Mi plan</title>
-<meta name="claude:search" content="Página personal de un corredor para ver su plan de entrenamiento semana a semana desde el celular. Se tilda cada entreno hecho, se cargan km, tiempo, sensación, un comentario y una foto, y se ven estadísticas simples y el historial de planes anteriores. Estilo minimalista blanco, negro y amarillo.">
+<meta name="claude:search" content="Página personal de un corredor para ver su plan de entrenamiento semana a semana desde el celular. Se tilda cada entreno hecho, se cargan km, tiempo, dureza del 1 al 5, un comentario y una foto, y se ven estadísticas simples y el historial de planes anteriores. Estilo minimalista blanco, negro y amarillo.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -50,7 +50,7 @@ h1{font-size:34px;line-height:1.05;font-weight:800;margin-top:2px}
     <div class="figs">
       <div class="fig"><b id="fDone">0</b><span>entrenos hechos</span></div>
       <div class="fig"><b id="fKm">0</b><span>km cargados</span></div>
-      <div class="fig"><b id="fFeel">–</b><span>sensación media</span></div>
+      <div class="fig"><b id="fFeel">–</b><span>dureza media</span></div>
     </div>
   </div>
 </section>
@@ -90,7 +90,9 @@ h1{font-size:34px;line-height:1.05;font-weight:800;margin-top:2px}
 .ses.done .st{color:var(--mut)}
 .sum{font-size:13px;color:var(--mut);margin-top:2px}
 .sum b{color:var(--ok)}
-.chev{width:22px;flex:none;color:var(--soft);transition:transform .2s}
+.ses:not(.done) .body{display:none}
+.chev{width:44px;height:44px;flex:none;display:grid;place-items:center;border-radius:12px;color:var(--ink);transition:transform .2s}
+.chev svg{width:24px;height:24px}
 .ses.open .chev{transform:rotate(180deg)}
 .body{display:none;padding:0 16px 16px}
 .ses.open .body{display:block}
@@ -142,8 +144,8 @@ h1{font-size:34px;line-height:1.05;font-weight:800;margin-top:2px}
 .pill{font-size:11px;font-weight:700;background:var(--acc);color:#141414;border-radius:99px;padding:1px 8px;margin-left:6px;vertical-align:2px}
 .foot{margin-top:36px;padding-top:12px;border-top:3px solid var(--ink);font-size:13px;color:var(--mut);text-align:center}
 </style>
-<h2 class="sec-h">Tus planes</h2>
-<p class="sec-s">Cada plan nuevo se suma acá. Tocá uno para verlo.</p>
+<h2 class="sec-h" id="histH">Tus planes</h2>
+<p class="sec-s" id="histS">Cada plan nuevo se suma acá. Tocá uno para verlo.</p>
 <div class="hist" id="hist"></div>
 <p class="foot">Planes personalizados · 100% online</p>
 </div>
@@ -160,6 +162,7 @@ h1{font-size:34px;line-height:1.05;font-weight:800;margin-top:2px}
 .feel button{min-height:56px;border-radius:14px;border:2px solid var(--line);font-size:11px;font-weight:600;line-height:1.15;padding:4px 2px}
 .feel button b{display:block;font-size:18px;font-weight:800}
 .feel button.on{background:var(--acc);border-color:var(--acc);color:#141414}
+.feel button[data-feel="5"].on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .inp{width:100%;min-height:48px;border:2px solid var(--line);border-radius:14px;padding:10px 12px;font-size:16px;background:var(--bg)}
 .inp:focus{border-color:var(--ink);outline:none}
@@ -171,79 +174,58 @@ textarea.inp{min-height:84px;resize:vertical}
 .photo button{font-size:13px;color:var(--mut);text-decoration:underline}
 .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0));transform:translate(-50%,16px);background:var(--ink);color:var(--bg);font-size:14px;font-weight:600;padding:12px 18px;border-radius:14px;opacity:0;pointer-events:none;transition:.2s;max-width:calc(100% - 32px)}
 .toast.on{opacity:1;transform:translate(-50%,0)}
+.cg{position:fixed;inset:0;display:grid;place-items:center;padding:24px;background:var(--veil);opacity:0;visibility:hidden;transition:.2s;z-index:9}
+.cg.on{opacity:1;visibility:visible}
+.cgb{width:100%;max-width:360px;background:var(--bg);border-radius:28px;padding:28px 22px 22px;text-align:center;transform:scale(.85);transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
+.cg.on .cgb{transform:none}
+.cgi{width:84px;height:84px;margin:0 auto 14px;border-radius:50%;background:var(--ok);display:grid;place-items:center;box-shadow:0 0 0 10px color-mix(in srgb,var(--acc) 45%,transparent)}
+.cgi svg{width:44px;height:44px}
+.cg.on .cgi{animation:pop .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{from{transform:scale(.3)}}
+.cgb h3{font-size:26px;font-weight:800;line-height:1.1}
+.cgb p{font-size:15px;color:var(--mut);margin-top:6px}
+.cgw{margin:16px 0 18px;text-align:left}
+.cgbar{height:12px;border-radius:6px;background:var(--card);overflow:hidden}
+.cgbar i{display:block;height:100%;width:0;border-radius:6px;background:var(--acc);transition:width .7s .15s}
+.cgw span{display:block;font-size:13px;font-weight:700;margin-top:6px}
+.cgb .btn{width:100%}
+.conf{position:fixed;top:-12px;width:9px;height:14px;border-radius:2px;z-index:10;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}
 </style>
 <div class="veil" id="veil"></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shT">
   <h3 id="shT"></h3><p class="sub" id="shS"></p>
-  <span class="fl">¿Cómo te sentiste?</span>
+  <span class="fl">¿Qué tan duro fue? (1 muy suave · 5 muy duro)</span>
   <div class="feel" id="feel"></div>
   <div class="two">
     <div><label class="fl" for="iKm">Km</label><input class="inp" id="iKm" inputmode="decimal" placeholder="Ej: 8,5"></div>
     <div><label class="fl" for="iTime">Tiempo</label><input class="inp" id="iTime" inputmode="numeric" placeholder="Ej: 45:30"></div>
   </div>
   <p class="pace" id="pace"></p>
-  <label class="fl" for="iNote">Comentario para Ale</label>
+  <label class="fl" for="iNote">Comentario para tu coach</label>
   <textarea class="inp" id="iNote" maxlength="400" placeholder="Cómo te fue, si algo molestó, qué hiciste distinto…"></textarea>
   <span class="fl">Foto o captura (reloj, Strava…)</span>
   <div class="photo"><label for="iPhoto">Elegir imagen</label><input type="file" id="iPhoto" accept="image/*" class="hidden"><img id="pv" class="hidden" alt="Vista previa de la foto"><button id="rmPhoto" class="hidden">Quitar</button></div>
   <div class="acts"><button class="btn sec" id="cancel">Cancelar</button><button class="btn pri" id="save">Guardar entreno</button></div>
 </div>
 <div class="toast" id="toast" role="status"></div>
+<div class="cg" id="cg" role="dialog" aria-modal="true" aria-labelledby="cgT"><div class="cgb">
+  <div class="cgi"><svg viewBox="0 0 40 40"><path d="M10 21l7 7 14-16" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  <h3 id="cgT"></h3><p id="cgM"></p>
+  <div class="cgw"><div class="cgbar"><i id="cgBar"></i></div><span id="cgN"></span></div>
+  <button class="btn pri" id="cgOk">¡Vamos!</button>
+</div></div>
 
 <script>
 {
-/* ---------- planes de Ale (tomados de su app de entrenamiento) ---------- */
-const L=(...a)=>a.map(x=>typeof x==='string'?[x,0]:x);
-const B=t=>[t,1];
-const HYA={id:'hya',type:'hyrox',title:"Hyrox A · Tren superior · 30'",lines:L("Entrada en calor · 5' — 300 m de remo + 250 m de SkiErg suaves + 10 rotaciones de hombro con banda + 5 inchworms",B("EMOM 12' (4 vueltas) — min 1: 15 cal de SkiErg · min 2: 8 sandbag clean & press, 20 kg · min 3: 12 wall balls, 6 kg"),B("3 rondas · 10' — sled pull 2 x 12,5 m + 40 m de farmers carry, 2 x 24 kg + 8 burpee broad jumps"),"Vuelta a la calma · 3' — 300 m de remo muy suave + estirar hombros y antebrazos")};
-const HYB={id:'hyb',type:'hyrox',title:"Hyrox B · Máquinas + piernas · 30'",lines:L("Entrada en calor · 5' — 3' de SkiErg suave + movilidad de cadera y hombros + 10 balanceos de pierna por lado",B("4 rondas por tiempo · ~20' — rondas 1 y 3: 500 m de remo · rondas 2 y 4: 400 m de SkiErg · en todas: sled push 2 x 12,5 m + 12 sandbag lunges, 20 kg + 30 m de farmers carry"),"Vuelta a la calma · 5' — 3' de SkiErg muy suave + 2' de respiración")};
-const HYC={id:'hyc',type:'hyrox',title:"Hyrox C · Solo tren superior · 30'",lines:L("Entrada en calor · 5' — 2' de SkiErg suave + 10 pasajes de hombro con banda + 10 rotaciones externas + 8 push-ups lentas",B("3 rondas · ~10' — 250 m de SkiErg fuerte + 10 sandbag push press, 20 kg + 12 remos con mancuerna por brazo"),B("EMOM 10' (5 vueltas) — min 1: sled pull 12,5 m + 20 m de farmers carry · min 2: 10 slam balls, 6 kg + 8 push-ups"),"Vuelta a la calma · 5' — SkiErg muy suave + estirar pecho, dorsales y antebrazos")};
-const HYH={id:'hyh',type:'hyrox',title:"Hyrox en casa · sin elementos · 20'",lines:L("Entrada en calor · 3' — 20 jumping jacks + 10 sentadillas + círculos de hombros",B("EMOM 14' (7 vueltas) — min 1: 10 push-ups + 20 mountain climbers · min 2: 8 burpees + 10 fondos de tríceps en una silla"),"Core · 2' — plancha con toque de hombros 40\" + plancha lateral 40\" por lado","Vuelta a la calma · 1' — respiración y estirar pecho")};
-const FA={id:'fa',type:'flex',title:"Flexibilidad A · Cadera, pantorrilla y pie · 20'",lines:L("Respiración 90/90 con los pies en la pared · 1'","Isquiotibiales con banda · 1' por pierna","Flexor de cadera en estocada baja · 1' por lado","Glúteo en figura 4 · 1' por lado","Aductores en posición de rana · 2'","Tobillo, rodilla a la pared · 10 por lado","Gemelo y sóleo en un escalón · 1' por pierna cada uno","Planta del pie con pelotita · 1' por pie")};
-const FB={id:'fb',type:'flex',title:"Flexibilidad B · Espalda, hombros y recuperación · 20'",lines:L("Gato-vaca · 1'","Rotación torácica en cuadrupedia · 1' por lado","Pasaje de hombros con banda · 2 x 10","Pectoral en el marco de la puerta · 1' por lado","Dorsal con banda, inclinación lateral · 1' por lado","Torsión de columna acostado · 1' por lado","Cuádriceps acostado de costado · 1' por pierna","Respiración diafragmática · 1'")};
-const F1={id:'f1',type:'flex',title:"Flexibilidad 1 · Cadera y cadena posterior · 15'",lines:L("Respiración 90/90 · 1'","Isquiotibiales con banda · 1' por pierna","Flexor de cadera · 1' por lado","Glúteo en figura 4 · 1' por lado","Rana · 2'","Cadera 90/90 · 2'","Gemelos en la pared · 1' por pierna","Postura del niño · 2'")};
-const F2={id:'f2',type:'flex',title:"Flexibilidad 2 · Tobillo, pantorrilla y pie · 15'",lines:L("Tobillo, rodilla a la pared · 10 por lado","Gemelo pierna recta en escalón · 1' por pierna","Sóleo rodilla flexionada · 1' por pierna","Tobillo con banda · 1' por lado","Planta del pie con pelotita · 1' por pie","Sentado sobre los talones · 1'","Cuádriceps con banda · 1' por pierna","Postura del niño · 2'")};
-const F3={id:'f3',type:'flex',title:"Flexibilidad 3 · Espalda, hombros y torácica · 15'",lines:L("Gato-vaca · 1'","Rotación torácica · 1' por lado","Pasaje de hombros con banda · 2 x 10","Pectoral en la puerta · 1' por lado","Dorsal con banda · 1' por lado","Hilo en la aguja · 1' por lado","Antebrazos y muñecas · 1'","Postura del niño · 2'")};
-const F4={id:'f4',type:'flex',title:"Flexibilidad 4 · Recuperación completa · 15'",lines:L("Respiración diafragmática · 1'","Isquiotibiales con banda · 1' por pierna","Aductores y abductores con banda · 1' por pierna","Torsión de columna · 1' por lado","Cuádriceps de costado · 1' por pierna","Cobra suave y perro boca abajo · 2'","Paloma · 1' por lado","Piernas en la pared · 2'")};
-const WU="Entrada en calor · 12' — trote suave + 4 progresivos de 80 m", CD="Vuelta a la calma · 6' — trote muy suave y caminata";
-const AGUA="Llevá agua y algo dulce o un gel para la mitad";
-const R1={id:'r1',type:'run',title:"Running 1 · Ritmo · hasta 50'",byWeek:{
- '2026-10-12':L(WU,B("6 x 800 m a ritmo 10K · pausa 1'30\" trotando"),CD),
- '2026-10-19':L(WU,B("5 x 1.000 m a ritmo 10K · pausa 1'30\" trotando"),CD),
- '2026-10-26':L(WU,B("4 x 1.200 m a ritmo 10K · pausa 1'30\" trotando"),CD),
- '2026-11-02':L("Entrada en calor · 15' — trote suave + 4 progresivos",B("Descarga: 6 x 400 m a ritmo 5K + 4 x 100 m rápidos · pausa 1'30\" caminando"),CD),
- '2026-12-07':L(WU,B("2 x 3.000 m a ritmo 10K · pausa 2' trotando"),CD),
- '2026-12-14':L(WU,B("30' continuos a ritmo umbral: un poco más lento que tu ritmo 10K"),CD),
- '2026-12-21':L(WU,B("3 x 2.000 m a ritmo 10K · pausa 1'30\" trotando"),CD),
- '2026-12-28':L(WU,B("Test: 5 km continuos al ritmo 10K que querés lograr"),"Vuelta a la calma · 8' — trote muy suave")}};
-const R2={id:'r2',type:'run',title:"Running 2 · Suave o progresivo · hasta 40'",byWeek:{
- '2026-10-12':L(B("Trote suave · 35' (ritmo de charla)"),"4 progresivos de 100 m al final"),
- '2026-10-19':L("Trote suave · 25'",B("Progresivo · 12' — bajá el ritmo cada 2-3' y terminá cerca de tu ritmo 10K")),
- '2026-10-26':L(B("Trote suave · 35' (ritmo de charla)"),"4 progresivos de 100 m al final"),
- '2026-11-02':L(B("Trote suave · 30' (ritmo de charla)"))}};
-const R3={id:'r3',type:'run',title:"Running 3 · Fondo",byWeek:{
- '2026-10-12':L(B("Fondo · 10 km a ritmo suave, que puedas charlar")),
- '2026-10-19':L(B("Fondo · 11 km: 9 km suaves + 2 km a ritmo de medio maratón")),
- '2026-10-26':L(B("Fondo · 12 km a ritmo suave"),AGUA),
- '2026-11-02':L(B("Fondo · 10 km suaves (semana de descarga)"))}};
-const RF={id:'rf',type:'run',title:"Running 2 · Fondo",byWeek:{
- '2026-12-07':L(B("Fondo · 15 km: 11 km suaves + 4 km a ritmo de medio maratón"),AGUA),
- '2026-12-14':L(B("Fondo · 16 km a ritmo suave, que puedas charlar"),AGUA),
- '2026-12-21':L(B("Fondo · 17 km: 13 km suaves + 4 km a ritmo de medio maratón"),AGUA),
- '2026-12-28':L(B("Fondo · 15 km cómodos: cierre del año con la base lograda"),AGUA)}};
-const RX={id:'rx',type:'run',title:"Running 1 · Explosivo · 30' (después de la clase)",byWeek:Object.fromEntries([['2026-11-10',8],['2026-11-17',10],['2026-11-24',12],['2026-12-01',10]].map(([k,n])=>[k,L("Entrada en calor · 10' de trote suave + movilidad de cadera",B(`${n} x (30" muy fuerte / 60" trote) · fuerte pero técnico`),"Vuelta a la calma · 5' de trote muy suave")]))};
-const RP={id:'rp',type:'run',title:"Running 2 · Progresivo · 40'",lines:L("15' suave (ritmo de charla)","15' a ritmo medio",B("10' a ritmo objetivo del 10K: 5:06/km"))};
-const RT={id:'rt',type:'run',title:"Running 3 · Fondo / Intento 10K",byWeek:{
- '2026-11-10':L(B("Fondo · 12 km suaves (ritmo de charla)"),"Llevá agua y anotá cómo te sentiste"),
- '2026-11-17':L("Entrada en calor · 2 km suaves + 3 progresivos",B("INTENTO 1 · 10 km a 5:06/km (meta 51:00)"),"Vuelta a la calma · 1 km muy suave"),
- '2026-11-24':L(B("Fondo · 14 km suaves (ritmo de charla)"),AGUA),
- '2026-12-01':L("Entrada en calor · 2 km suaves + 3 progresivos",B("INTENTO FINAL · 10 km a 5:06/km (meta 51:00)"),"Vuelta a la calma · 1 km muy suave")}};
-const CARD=n=>({id:'c'+n,type:'cardio',title:`Cardio ${n} · 30-40'`,lines:L(B("Remo, SkiErg o bici a ritmo cómodo y sostenido"),"Anotá qué máquina usaste y cuánto hiciste")});
-const H4={id:'h4',type:'hyrox',title:"Hyrox / Musculación · sesión libre",lines:L(B("La armás vos según el día: Hyrox o musculación"),"Contame en el comentario qué hiciste")};
+/* ---------- plan de Ale: Desafío 2 (igual que en la app de entreno, solo títulos) ---------- */
+const S=(id,type,title)=>({id,type,title,lines:[]});
 const PLANS=[
- {id:'p1',name:'Plan base 10K',weeks:['2026-10-12','2026-10-19','2026-10-26','2026-11-02'],end:'2026-11-08',ses:[R1,R2,R3,HYA,HYB,F1,F2,F3,F4]},
- {id:'p2',name:'Desafío 1 · 10K en 51:00',weeks:['2026-11-10','2026-11-17','2026-11-24','2026-12-01'],end:'2026-12-06',ses:[RX,RP,RT,HYH,HYA,HYC,FA,FB]},
- {id:'p3',name:'Desafío 2 · Cierre del año',weeks:['2026-12-07','2026-12-14','2026-12-21','2026-12-28'],end:'2026-12-31',ses:[R1,RF,CARD(1),CARD(2),HYA,HYC,HYH,H4,FA,FB],only:{'2026-12-28':['r1','c1','hya','hyc','fa']}}
+ {id:'d2',name:'Desafío 2 · Cierre del año',weeks:['2026-12-07','2026-12-14','2026-12-21','2026-12-28'],end:'2026-12-31',
+  ses:[S('r1','run','Running 1/2'),S('r2','run','Running 2/2'),S('c1','cardio','Cardio 1/2'),S('c2','cardio','Cardio 2/2'),
+       S('h1','hyrox','Hyrox / Musculación 1/4'),S('h2','hyrox','Hyrox / Musculación 2/4'),S('h3','hyrox','Hyrox / Musculación 3/4'),S('h4','hyrox','Hyrox / Musculación 4/4'),
+       S('e1','flex','Estiramientos 1/2'),S('e2','flex','Estiramientos 2/2')],
+  only:{'2026-12-28':['r1','c1','h1','h2','e1']}}
 ];
 
 /* ---------- utilidades ---------- */
@@ -255,7 +237,7 @@ const pk=k=>{const a=k.split('-').map(Number);return new Date(a[0],a[1]-1,a[2],1
 const add=(k,n)=>{const d=pk(k);d.setDate(d.getDate()+n);return key(d)};
 const MES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
 const TAG={run:['Running','t-run'],hyrox:['Hyrox','t-hyrox'],cardio:['Cardio','t-cardio'],flex:['Estiramientos','t-flex']};
-const FEEL=[[1,'Muy duro'],[2,'Duro'],[3,'Normal'],[4,'Bien'],[5,'Excelente']];
+const FEEL=[[1,'Muy suave'],[2,'Suave'],[3,'Moderado'],[4,'Duro'],[5,'Muy duro']];
 const today=key(new Date());
 const wEnd=(P,i)=>i<P.weeks.length-1?add(P.weeks[i+1],-1):P.end;
 const range=(a,b)=>{const x=pk(a),y=pk(b);return x.getMonth()===y.getMonth()?`${x.getDate()} al ${y.getDate()} de ${MES[y.getMonth()]}`:`${x.getDate()} de ${MES[x.getMonth()]} al ${y.getDate()} de ${MES[y.getMonth()]}`};
@@ -265,9 +247,18 @@ const num=v=>{const x=parseFloat(String(v||'').replace(',','.'));return isFinite
 const secs=v=>{const p=String(v||'').trim().split(/[:.']/).map(Number);if(!p.length||p.some(isNaN))return null;if(p.length===3)return p[0]*3600+p[1]*60+p[2];if(p.length===2)return p[0]*60+p[1];return p[0]*60};
 const paceTxt=(km,t)=>{const k=num(km),s=secs(t);if(!k||!s)return'';const ps=Math.round(s/k);return `${Math.floor(ps/60)}:${p2(ps%60)} min/km`};
 
+/* ---------- alumno: sale del link (carpeta o ?a=) ---------- */
+const segs=location.pathname.split('/').filter(x=>x&&!/\.html?$/i.test(x));
+const qa=new URLSearchParams(location.search).get('a');
+let SLUG=(qa||(segs.length>1?segs[segs.length-1]:'')||'').toLowerCase().replace(/[^a-z0-9-]/g,'');
+const nm=SLUG.split('-').filter(w=>w&&!/\d/.test(w));
+const FIRST=nm[0]?nm[0][0].toUpperCase()+nm[0].slice(1):'Ale';
+$('hello').textContent='Hola, '+FIRST;
+document.title='Mi plan · '+(nm.length?nm.map(w=>w[0].toUpperCase()+w.slice(1)).join(' '):'Ale');
+
 /* ---------- registros (demo: en este celular) ---------- */
-const STORE='miplan-ale-v1';
-let LOG={};try{LOG=JSON.parse(localStorage.getItem(STORE)||'{}')}catch(e){}
+const STORE='miplan-'+(SLUG||'ale')+'-v3';
+let LOG={};try{LOG=JSON.parse(localStorage.getItem(STORE)||'null');if(!LOG){const old=JSON.parse(localStorage.getItem(STORE.replace('-v3','-v2'))||'{}');for(const k in old)if(old[k].feel)old[k].feel=6-old[k].feel;LOG=old;localStorage.setItem(STORE,JSON.stringify(LOG))}}catch(e){LOG=LOG||{}}
 const persist=()=>{try{localStorage.setItem(STORE,JSON.stringify(LOG));return true}catch(e){toast('No hay más espacio: probá con una foto más chica.');return false}};
 const lk=(P,w,s)=>P.id+'|'+w+'|'+s.id;
 
@@ -298,13 +289,13 @@ function render(){
   $('wShort').classList.toggle('hidden',len>=7);
   $('list').innerHTML=sesOf(P,W).map(s=>{
     const g=LOG[lk(P,W,s)], t=TAG[s.type], id=s.id, isOpen=open[id];
-    const sum=g?`<b>Hecho</b>${g.km?` · ${esc(g.km)} km`:''}${g.time?` · ${esc(g.time)}`:''}${g.feel?` · ${FEEL[g.feel-1][1]}`:''}`:linesOf(s,W).filter(l=>l[1]).map(l=>esc(l[0])).slice(0,1).join('');
+    const sum=g?`<b>Hecho</b>${g.km?` · ${esc(g.km)} km`:''}${g.time?` · ${esc(g.time)}`:''}${g.feel?` · ${FEEL[g.feel-1][1]}`:''}`:'Tocá para registrarlo';
     const logH=g?`<div class="log">${g.photo?`<img src="${g.photo}" alt="Foto del entreno">`:''}<div><p class="lk">${paceTxt(g.km,g.time)||'Registro'}</p><p>${g.note?esc(g.note):'Sin comentario'}</p></div></div>`:'';
     return `<article class="ses${g?' done':''}${isOpen?' open':''}" data-id="${id}">
       <div class="sh"><button class="chk" data-act="log" aria-label="${g?'Ver o editar':'Registrar'} ${esc(s.title)}"><svg viewBox="0 0 20 20"><path d="M4.5 10.5l3.5 3.5 7.5-8" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       <button class="sm" data-act="fold" style="text-align:left"><span class="tag ${t[1]}">${t[0]}</span><div class="st">${esc(s.title)}</div><div class="sum">${sum}</div></button>
-      <svg class="chev" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 8l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div>
-      <div class="body"><ul>${linesOf(s,W).map(l=>`<li class="${l[1]?'b':''}">${esc(l[0])}</li>`).join('')}</ul>${logH}
+      ${g?`<button class="chev" data-act="fold" aria-label="${isOpen?'Minimizar':'Ver detalle'}"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 8l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`:''}</div>
+      <div class="body">${logH}
       <div class="acts">${g?`<button class="btn sec" data-act="undo">Desmarcar</button><button class="btn pri" data-act="log">Editar registro</button>`:`<button class="btn pri" data-act="log">Marcar como hecho</button>`}</div></div>
     </article>`}).join('');
   // progreso
@@ -313,6 +304,7 @@ function render(){
   const by={};P.weeks.forEach(w=>sesOf(P,w).forEach(s=>{const t=s.type;by[t]=by[t]||{n:0,d:0};by[t].n++;if(LOG[lk(P,w,s)])by[t].d++}));
   $('types').innerHTML=Object.entries(by).map(([t,v])=>`<div class="ty"><b>${v.d}/${v.n}</b><span>${TAG[t][0]}</span></div>`).join('');
   // historial
+  ['histH','histS','hist'].forEach(i=>$(i).classList.toggle('hidden',PLANS.length<2));
   $('hist').innerHTML=[...PLANS].reverse().map(Q=>{const s=pStats(Q);return `<button class="hp${Q===P?' on':''}" data-p="${Q.id}"><div class="hm"><b>${esc(Q.name)}${Q===curPlan?'<span class="pill">Actual</span>':''}</b><span>${range(Q.weeks[0],Q.end)} · ${Q.weeks.length} semanas · ${s.d}/${s.n} entrenos</span></div><em>${Math.round(s.p*100)}%</em></button>`}).join('');
 }
 
@@ -337,12 +329,32 @@ $('cancel').onclick=closeSheet; $('veil').onclick=closeSheet;
 $('save').onclick=()=>{ if(!cur) return; const k=lk(P,W,cur), prev=LOG[k];
   LOG[k]={feel:draft.feel||0,km:$('iKm').value.trim(),time:$('iTime').value.trim(),note:$('iNote').value.trim(),photo:draft.photo||'',at:prev&&prev.at||Date.now()};
   if(!persist()){ if(prev) LOG[k]=prev; else delete LOG[k]; return; }
-  open[cur.id]=true; closeSheet(); render(); toast('¡Entreno guardado!'); try{navigator.vibrate&&navigator.vibrate(12)}catch(e){} };
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&cur)closeSheet()});
+  const s=cur; open[s.id]=false; closeSheet(); render();
+  if(prev) toast('Registro actualizado'); else congrats(s);
+  try{navigator.vibrate&&navigator.vibrate(prev?12:[20,60,20])}catch(e){} };
+const CG_T=['¡Bien ahí, '+FIRST+'!','¡Uno más, '+FIRST+'!','¡Eso es constancia!','¡Hecho y tildado!','¡Sumaste otro!'];
+const CG_M=['Cada entreno cuenta. Seguí así.','La constancia le gana al talento.','Tu yo de fin de año te lo agradece.','Así se construye la base.','Paso a paso se llega lejos.'];
+function congrats(s){
+  const ws=wStats(P,W), full=ws.d===ws.n, r=a=>a[Math.floor(Math.random()*a.length)];
+  $('cgT').textContent=full?'¡Semana completa!':r(CG_T);
+  $('cgM').textContent=full?`Hiciste los ${ws.n} entrenos de la semana. Enorme, ${FIRST}.`:`${s.title} listo. ${r(CG_M)}`;
+  $('cgN').textContent=`${ws.d} de ${ws.n} esta semana`;
+  $('cgBar').style.width='0';
+  $('cg').classList.add('on');
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{$('cgBar').style.width=ws.p*100+'%'}));
+  if(!matchMedia('(prefers-reduced-motion:reduce)').matches){
+    const C=['#F2C230','#141414','#2EA05A','#F2C230'];
+    for(let i=0;i<(full?70:36);i++){const d=document.createElement('i');d.className='conf';d.style.left=Math.random()*100+'vw';d.style.background=C[i%4];d.style.animationDuration=(1.4+Math.random()*1.4)+'s';d.style.animationDelay=Math.random()*.4+'s';document.body.appendChild(d);setTimeout(()=>d.remove(),3400)}
+  }
+  setTimeout(()=>$('cgOk').focus(),50);
+}
+const closeCg=()=>$('cg').classList.remove('on');
+$('cgOk').onclick=closeCg; $('cg').onclick=e=>{if(e.target.id==='cg')closeCg()};
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(cur)closeSheet();else closeCg()});
 
 /* ---------- eventos ---------- */
 $('list').onclick=e=>{const b=e.target.closest('[data-act]');if(!b)return;const id=b.closest('.ses').dataset.id, s=P.ses.find(x=>x.id===id);
-  if(b.dataset.act==='fold'){open[id]=!open[id];render()}
+  if(b.dataset.act==='fold'){if(LOG[lk(P,W,s)]){open[id]=!open[id];render()}else openSheet(s)}
   else if(b.dataset.act==='log') openSheet(s);
   else if(b.dataset.act==='undo'){const k=lk(P,W,s),prev=LOG[k];delete LOG[k];if(!persist())LOG[k]=prev;render();toast('Entreno desmarcado')}};
 $('weeks').onclick=e=>{const b=e.target.closest('[data-w]');if(!b)return;W=b.dataset.w;open={};render()};
